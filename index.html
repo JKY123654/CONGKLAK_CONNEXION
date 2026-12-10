@@ -5221,7 +5221,7 @@ applyOrnaments();
                     $("btn-q-img-del").classList.toggle("hidden", !qImage);
                     $("btn-q-img").textContent = qImage
                         ? "🖼 Ganti Gambar"
-                        : "🖼 Pilih / Ambil Gambar";
+                        : "🖼 Pilih Gambar";
                 }
 
                 // kecilkan & kompres gambar agar muat di penyimpanan browser dan ringan dikirim ke HP siswa
@@ -5457,7 +5457,7 @@ applyOrnaments();
                     const items = [],
                         seen = new Set();
                     (Array.isArray(answers)
-                        ? answers.slice(0, 200)
+                        ? answers.slice(0, 500)
                         : []
                     ).forEach((a) => {
                         if (!a || typeof a !== "object") return;
@@ -5994,7 +5994,7 @@ applyOrnaments();
                 function myAdd(r) {
                     const all = store.get("cx_myresults", []);
                     all.unshift(r);
-                    store.set("cx_myresults", all.slice(0, 60));
+                    store.set("cx_myresults", all.slice(0, 100));
                 }
                 function myUpdate(id, patch) {
                     const all = store.get("cx_myresults", []);
