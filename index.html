@@ -6906,7 +6906,7 @@ applyOrnaments();
         }
     })();
 </script>
-   <!-- === TOOLBAR SIMBOL MATEMATIKA & AUTO-FORMAT PECAHAN/PANGKAT/INDEKS === -->
+   <!-- === EQUATION PECAHAN SUSUN ATAS-BAWAH & SIMBOL MATEMATIKA (ANTI-ERROR) === -->
 <style>
   .math-bar {
     display: flex !important;
@@ -6934,48 +6934,57 @@ applyOrnaments();
     color: #1c0d05;
     font-weight: bold;
   }
+  /* Gaya Pecahan Susun Atas-Bawah Asli */
+  .pecahan-susun {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 2px 5px;
+    font-family: 'Times New Roman', Georgia, serif;
+    font-size: 1.05em;
+    line-height: 1.15;
+  }
+  .pecahan-atas {
+    padding: 0 5px 2px 5px;
+    border-bottom: 1.5px solid currentColor;
+    text-align: center;
+  }
+  .pecahan-bawah {
+    padding: 2px 5px 0 5px;
+    text-align: center;
+  }
+  .var-math {
+    font-family: 'Times New Roman', Georgia, serif;
+    font-style: italic;
+  }
 </style>
 
 <script>
 (function () {
   const simbol = [
-    '₁', '₂', '₃', '₄', 'ₙ',
-    '²', '³', '⁴', 'ⁿ',
-    '½', '⅓', '⅔', '¼', '¾', '⅕', '⅖', '⅗', '⅘', '⅙', '⅚', '⅛', '⅜', '⅝', '⅞',
-    '√', '×', '÷', '±', '≈', '≠', '≤', '≥', 'π', 'θ', '°', '∑', '∠', '△'
+    { label: 'Pecahan (a/b)', sisip: '[(atas) / (bawah)]' },
+    { label: '₁', sisip: '₁' }, { label: '₂', sisip: '₂' }, { label: '₃', sisip: '₃' }, { label: '₄', sisip: '₄' }, { label: 'ₙ', sisip: 'ₙ' },
+    { label: '²', sisip: '²' }, { label: '³', sisip: '³' }, { label: '⁴', sisip: '⁴' }, { label: 'ⁿ', sisip: 'ⁿ' },
+    { label: '√', sisip: '√' }, { label: '×', sisip: '×' }, { label: '÷', sisip: '÷' },
+    { label: '±', sisip: '±' }, { label: '≈', sisip: '≈' }, { label: '≠', sisip: '≠' },
+    { label: '≤', sisip: '≤' }, { label: '≥', sisip: '≥' }, { label: 'π', sisip: 'π' },
+    { label: 'θ', sisip: 'θ' }, { label: '°', sisip: '°' }, { label: '∑', sisip: '∑' }
   ];
 
   const petaSub = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','n':'ₙ','i':'ᵢ','a':'ₐ','x':'ₓ','y':'ᵧ' };
-  const petaSup = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','+':'⁺','-':'⁻','x':'ˣ','y':'ʸ','a':'ᵃ','b':'ᵇ' };
+  const petaSup = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','+':'⁺','-':'⁻' };
 
-  const petaPecahan = {
-    '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾',
-    '1/5': '⅕', '2/5': '⅖', '3/5': '⅗', '4/5': '⅘', '1/6': '⅙',
-    '5/6': '⅚', '1/7': '⅐', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝',
-    '7/8': '⅞', '1/9': '⅑', '1/10': '⅒'
-  };
-
-  function keSup(str) {
-    return str.split('').map(function (c) { return petaSup[c] || c; }).join('');
-  }
-
-  function keSub(str) {
-    return str.split('').map(function (c) { return petaSub[c] || c; }).join('');
-  }
-
-  function rapikanRumus(teks) {
+  function rapikanKetikan(teks) {
     return teks
-      // 1. Ubah subskrip (_2 -> ₂) dan pangkat (^2 -> ²)
       .replace(/_\{?([0-9niaxy])\}?/g, function (_, c) { return petaSub[c] || '_' + c; })
       .replace(/\^\{?([0-9n+\-])\}?/g, function (_, c) { return petaSup[c] || '^' + c; })
-      // 2. Ubah pecahan umum (1/2 -> ½, 3/4 -> ¾, dst.)
-      .replace(/(^|[^0-9/])([1-9]\/(?:10|[2-9]))(?![0-9/])/g, function (_, depan, pec) {
-        return depan + (petaPecahan[pec] || pec);
-      })
-      // 3. Ubah pecahan angka lain atau variabel sederhana (misal 12/25 -> ¹²⁄₂₅, a/b -> ᵃ⁄ᵦ)
-      .replace(/(^|[^0-9a-zA-Z/])([0-9]{1,3}|[abxy])\/([0-9]{1,3}|[abxy])(?![0-9a-zA-Z/])/g, function (_, depan, atas, bawah) {
-        return depan + keSup(atas) + '⁄' + keSub(bawah);
-      });
+      .replace(/\*/g, '×');
+  }
+
+  function formatVariabel(str) {
+    // Miringkan huruf variabel (misal L₁, L₂, x, y) agar mirip equation Word/LaTeX
+    return str.replace(/\b([A-Za-z])([₀-₉⁰-⁹ⁿ]*)\b/g, '<span class="var-math">$1</span>$2');
   }
 
   function sisip(el, kar) {
@@ -6988,6 +6997,7 @@ applyOrnaments();
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  // 1. Pasang Toolbar di Kotak Input Soal
   function pasangTombol() {
     document.querySelectorAll('textarea, input[type="text"], input:not([type])').forEach(function (el) {
       if (el.dataset.mathOk) return;
@@ -7000,7 +7010,7 @@ applyOrnaments();
         el.dataset.mathOk = '1';
 
         el.addEventListener('input', function () {
-          const baru = rapikanRumus(el.value);
+          const baru = rapikanKetikan(el.value);
           if (baru !== el.value) {
             const pos = el.selectionStart || baru.length;
             el.value = baru;
@@ -7011,11 +7021,11 @@ applyOrnaments();
         const bar = document.createElement('div');
         bar.className = 'math-bar';
 
-        simbol.forEach(function (k) {
+        simbol.forEach(function (item) {
           const b = document.createElement('button');
           b.type = 'button';
-          b.textContent = k;
-          b.addEventListener('click', function () { sisip(el, k); });
+          b.textContent = item.label;
+          b.addEventListener('click', function () { sisip(el, item.sisip); });
           bar.appendChild(b);
         });
 
@@ -7024,7 +7034,53 @@ applyOrnaments();
     });
   }
 
-  setInterval(pasangTombol, 800);
+  // 2. Ubah format pecahan [atas / bawah] atau a/b menjadi pecahan susun atas-bawah saat ditampilkan
+  function renderPecahanTampilan() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    const targetNodes = [];
+    let node;
+
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent) continue;
+      if (['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION'].includes(parent.tagName)) continue;
+      if (parent.closest('.pecahan-susun') || parent.closest('.math-bar')) continue;
+
+      // Deteksi pola [atas / bawah] atau pecahan seperti L₂/(L₁ + L₂) atau 3/4
+      if (/\[[^\[\]\/]+\/[^\[\]\/]+\]/.test(node.nodeValue) || /(?:^|\s)[A-Za-z0-9₀-₉²³⁴]+\s*\/\s*\(?[A-Za-z0-9₀-₉²³⁴\s+\-×]+\)?/.test(node.nodeValue)) {
+        targetNodes.push(node);
+      }
+    }
+
+    targetNodes.forEach(function (textNode) {
+      let html = textNode.nodeValue
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      // Format 1: Kurung siku eksplisit, misal [L₂ / (L₁ + L₂)] atau [L₂ / L₁ + L₂]
+      html = html.replace(/\[\s*([^\[\]\/]+?)\s*\/\s*([^\[\]\/]+?)\s*\]/g, function (_, atas, bawah) {
+        atas = atas.replace(/^\((.+)\)$/, '$1');
+        bawah = bawah.replace(/^\((.+)\)$/, '$1');
+        return '<span class="pecahan-susun"><span class="pecahan-atas">' + formatVariabel(atas) + '</span><span class="pecahan-bawah">' + formatVariabel(bawah) + '</span></span>';
+      });
+
+      // Format 2: Tanpa kurung siku, misal L₂/(L₁ + L₂) atau 3/4
+      html = html.replace(/(^|\s)([A-Za-z0-9₀-₉²³⁴]+)\s*\/\s*(?:\(([^()]+)\)|([A-Za-z0-9₀-₉²³⁴]+))(?=\s|$|[.,?!×+\-])/g, function (_, spasi, atas, bawahKurung, bawahBiasa) {
+        const bawah = bawahKurung || bawahBiasa;
+        return spasi + '<span class="pecahan-susun"><span class="pecahan-atas">' + formatVariabel(atas) + '</span><span class="pecahan-bawah">' + formatVariabel(bawah) + '</span></span>';
+      });
+
+      if (html !== textNode.nodeValue) {
+        const span = document.createElement('span');
+        span.innerHTML = html;
+        textNode.parentNode.replaceChild(span, textNode);
+      }
+    });
+  }
+
+  setInterval(function () {
+    pasangTombol();
+    renderPecahanTampilan();
+  }, 600);
 })();
 </script>
 </body></html>
