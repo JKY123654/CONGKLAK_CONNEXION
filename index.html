@@ -6906,7 +6906,7 @@ applyOrnaments();
         }
     })();
 </script>
-   <!-- === EQUATION PECAHAN SUSUN ATAS-BAWAH & SIMBOL MATEMATIKA (ANTI-ERROR) === -->
+  <!-- === EQUATION PECAHAN, SOAL UTUH TANPA TERPOTONG, & TOMBOL PILIH GAMBAR === -->
 <style>
   .math-bar {
     display: flex !important;
@@ -6934,7 +6934,6 @@ applyOrnaments();
     color: #1c0d05;
     font-weight: bold;
   }
-  /* Gaya Pecahan Susun Atas-Bawah Asli */
   .pecahan-susun {
     display: inline-flex;
     flex-direction: column;
@@ -6975,6 +6974,17 @@ applyOrnaments();
   const petaSub = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','n':'ₙ','i':'ᵢ','a':'ₐ','x':'ₓ','y':'ᵧ' };
   const petaSup = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','+':'⁺','-':'⁻' };
 
+  // Penyimpan teks soal utuh agar tidak terpotong batas karakter aplikasi
+  const STORAGE_KEY = 'cx_full_questions_v1';
+  let bankSoalUtuh = [];
+  try {
+    bankSoalUtuh = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch (e) { bankSoalUtuh = []; }
+
+  function simpanBankSoal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bankSoalUtuh)); } catch (e) {}
+  }
+
   function rapikanKetikan(teks) {
     return teks
       .replace(/_\{?([0-9niaxy])\}?/g, function (_, c) { return petaSub[c] || '_' + c; })
@@ -6983,8 +6993,25 @@ applyOrnaments();
   }
 
   function formatVariabel(str) {
-    // Miringkan huruf variabel (misal L₁, L₂, x, y) agar mirip equation Word/LaTeX
     return str.replace(/\b([A-Za-z])([₀-₉⁰-⁹ⁿ]*)\b/g, '<span class="var-math">$1</span>$2');
+  }
+
+  function formatHTMLRumus(teks) {
+    let html = teks
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    html = html.replace(/\[\s*([^\[\]\/]+?)\s*\/\s*([^\[\]\/]+?)\s*\]/g, function (_, atas, bawah) {
+      atas = atas.replace(/^\((.+)\)$/, '$1');
+      bawah = bawah.replace(/^\((.+)\)$/, '$1');
+      return '<span class="pecahan-susun"><span class="pecahan-atas">' + formatVariabel(atas) + '</span><span class="pecahan-bawah">' + formatVariabel(bawah) + '</span></span>';
+    });
+
+    html = html.replace(/(^|\s)([A-Za-z0-9₀-₉²³⁴]{1,5})\s*\/\s*(?:\(([^()]{1,15})\)|([A-Za-z0-9₀-₉²³⁴]{1,5}))(?=\s|$|[.,?!×+\-])/g, function (_, spasi, atas, bawahKurung, bawahBiasa) {
+      const bawah = bawahKurung || bawahBiasa;
+      return spasi + '<span class="pecahan-susun"><span class="pecahan-atas">' + formatVariabel(atas) + '</span><span class="pecahan-bawah">' + formatVariabel(bawah) + '</span></span>';
+    });
+
+    return html;
   }
 
   function sisip(el, kar) {
@@ -6997,9 +7024,39 @@ applyOrnaments();
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  // 1. Pasang Toolbar di Kotak Input Soal
+  // Tangkap teks soal utuh sebelum tombol Simpan Soal diklik
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (/simpan\s*soal/i.test(btn.textContent)) {
+      const ta = Array.from(document.querySelectorAll('textarea')).find(t => t.id !== 'ins-text' && t.offsetParent !== null);
+      if (ta && ta.value.trim().length > 0) {
+        const teksUtuh = rapikanKetikan(ta.value.trim());
+        const prefix = teksUtuh.slice(0, 60);
+        const idx = bankSoalUtuh.findIndex(item => item.slice(0, 60) === prefix);
+        if (idx >= 0) bankSoalUtuh[idx] = teksUtuh;
+        else bankSoalUtuh.push(teksUtuh);
+        simpanBankSoal();
+      }
+    }
+  }, true);
+
+  // Kunci tombol "Pilih Gambar" agar tidak pernah kembali ke "Pilih / Ambil Gambar"
+  function rapikanTombolGambar() {
+    document.querySelectorAll('button, label, span, div').forEach(function (el) {
+      if (el.children.length === 0 && /pilih\s*\/\s*ambil/i.test(el.textContent)) {
+        el.textContent = el.textContent.replace(/pilih\s*\/\s*ambil/gi, 'Pilih');
+      }
+      if (el.classList && el.classList.contains('pecahan-susun') && /pilih/i.test(el.textContent) && /ambil/i.test(el.textContent)) {
+        el.replaceWith(document.createTextNode('Pilih '));
+      }
+    });
+  }
+
+  // Pasang toolbar & hapus maxlength
   function pasangTombol() {
     document.querySelectorAll('textarea, input[type="text"], input:not([type])').forEach(function (el) {
+      if (el.hasAttribute('maxlength')) el.removeAttribute('maxlength');
       if (el.dataset.mathOk) return;
       if (el.id === 'ins-text' || el.type === 'password' || el.type === 'hidden') return;
 
@@ -7034,8 +7091,8 @@ applyOrnaments();
     });
   }
 
-  // 2. Ubah format pecahan [atas / bawah] atau a/b menjadi pecahan susun atas-bawah saat ditampilkan
-  function renderPecahanTampilan() {
+  // Pulihkan teks soal utuh yang terpotong & render pecahan susun
+  function pulihkanDanRenderPecahan() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     const targetNodes = [];
     let node;
@@ -7043,32 +7100,28 @@ applyOrnaments();
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
       if (!parent) continue;
-      if (['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION'].includes(parent.tagName)) continue;
-      if (parent.closest('.pecahan-susun') || parent.closest('.math-bar')) continue;
+      if (['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'BUTTON', 'LABEL'].includes(parent.tagName)) continue;
+      if (parent.closest('.pecahan-susun') || parent.closest('.math-bar') || parent.closest('button') || parent.closest('label')) continue;
+      if (/pilih\s*\/\s*ambil/i.test(node.nodeValue)) continue;
 
-      // Deteksi pola [atas / bawah] atau pecahan seperti L₂/(L₁ + L₂) atau 3/4
-      if (/\[[^\[\]\/]+\/[^\[\]\/]+\]/.test(node.nodeValue) || /(?:^|\s)[A-Za-z0-9₀-₉²³⁴]+\s*\/\s*\(?[A-Za-z0-9₀-₉²³⁴\s+\-×]+\)?/.test(node.nodeValue)) {
+      let teks = node.nodeValue;
+
+      // Cek apakah teks terpotong dari bankSoalUtuh
+      if (teks.trim().length >= 60 && bankSoalUtuh.length > 0) {
+        const cocok = bankSoalUtuh.find(full => full.length > teks.trim().length && teks.trim().startsWith(full.slice(0, 60)));
+        if (cocok) {
+          teks = teks.replace(teks.trim(), cocok + ' ');
+          node.nodeValue = teks;
+        }
+      }
+
+      if (/\[[^\[\]\/]+\/[^\[\]\/]+\]/.test(teks) || /(?:^|\s)[A-Za-z0-9₀-₉²³⁴]{1,5}\s*\/\s*\(?[A-Za-z0-9₀-₉²³⁴\s+\-×]{1,15}\)?/.test(teks)) {
         targetNodes.push(node);
       }
     }
 
     targetNodes.forEach(function (textNode) {
-      let html = textNode.nodeValue
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-      // Format 1: Kurung siku eksplisit, misal [L₂ / (L₁ + L₂)] atau [L₂ / L₁ + L₂]
-      html = html.replace(/\[\s*([^\[\]\/]+?)\s*\/\s*([^\[\]\/]+?)\s*\]/g, function (_, atas, bawah) {
-        atas = atas.replace(/^\((.+)\)$/, '$1');
-        bawah = bawah.replace(/^\((.+)\)$/, '$1');
-        return '<span class="pecahan-susun"><span class="pecahan-atas">' + formatVariabel(atas) + '</span><span class="pecahan-bawah">' + formatVariabel(bawah) + '</span></span>';
-      });
-
-      // Format 2: Tanpa kurung siku, misal L₂/(L₁ + L₂) atau 3/4
-      html = html.replace(/(^|\s)([A-Za-z0-9₀-₉²³⁴]+)\s*\/\s*(?:\(([^()]+)\)|([A-Za-z0-9₀-₉²³⁴]+))(?=\s|$|[.,?!×+\-])/g, function (_, spasi, atas, bawahKurung, bawahBiasa) {
-        const bawah = bawahKurung || bawahBiasa;
-        return spasi + '<span class="pecahan-susun"><span class="pecahan-atas">' + formatVariabel(atas) + '</span><span class="pecahan-bawah">' + formatVariabel(bawah) + '</span></span>';
-      });
-
+      const html = formatHTMLRumus(textNode.nodeValue);
       if (html !== textNode.nodeValue) {
         const span = document.createElement('span');
         span.innerHTML = html;
@@ -7078,9 +7131,10 @@ applyOrnaments();
   }
 
   setInterval(function () {
+    rapikanTombolGambar();
     pasangTombol();
-    renderPecahanTampilan();
-  }, 600);
+    pulihkanDanRenderPecahan();
+  }, 400);
 })();
 </script>
 </body></html>
