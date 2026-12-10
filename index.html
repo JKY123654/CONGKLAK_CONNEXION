@@ -6985,62 +6985,6 @@ applyOrnaments();
     el.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
-  function pasangToolbarEquation() {
-    // Cari semua textarea/input soal di dalam panel guru (kecuali kolom petunjuk pengerjaan & password)
-    const kandidat = document.querySelectorAll('textarea, input[type="text"]');
-    kandidat.forEach((field) => {
-      if (field.dataset.eqReady) return;
-      if (field.id === 'ins-text' || field.type === 'password') return;
-
-      const labelTeks = (field.placeholder + ' ' + field.id + ' ' + field.name).toLowerCase();
-      const isKolomSoal =
-        field.tagName === 'TEXTAREA' ||
-        labelTeks.includes('soal') ||
-        labelTeks.includes('tanya') ||
-        labelTeks.includes('opsi') ||
-        labelTeks.includes('jawab') ||
-        labelTeks.includes('pilihan') ||
-        labelTeks.includes('q-');
-
-      if (!isKolomSoal) return;
-      field.dataset.eqReady = '1';
-
-      const bar = document.createElement('div');
-      bar.className = 'eq-toolbar';
-
-      const judul = document.createElement('span');
-      judul.className = 'eq-toolbar-label';
-      judul.textContent = '∑ Rumus:';
-      bar.appendChild(judul);
-
-      simbolRumus.forEach((item) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'eq-btn';
-        btn.textContent = item.label;
-        btn.title = 'Sisipkan ' + item.sisip;
-        btn.addEventListener('click', function () {
-          sisipkanKeInput(field, item.sisip);
-        });
-        bar.appendChild(btn);
-      });
-
-      field.parentNode.insertBefore(bar, field);
-    });
-  }
-
-  // Pantau perubahan layar (saat Panel Guru dibuka atau tombol + Tambah Soal diklik)
-  const observer = new MutationObserver(() => {
-    pasangToolbarEquation();
-    if (window.MathJax && window.MathJax.typesetPromise) {
-      window.MathJax.typesetPromise().catch(() => {});
-    }
-  });
-
-  window.addEventListener('load', () => {
-    pasangToolbarEquation();
-    observer.observe(document.body, { childList: true, subtree: true });
-  });
 })();
 </script>
 </body></html>
