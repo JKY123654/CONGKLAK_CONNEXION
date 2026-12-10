@@ -6906,6 +6906,141 @@ applyOrnaments();
         }
     })();
 </script>
-    
+    <!-- === FITUR EQUATION MATEMATIKA PANEL GURU === -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
+<style>
+  .eq-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    background: rgba(28, 13, 5, 0.85);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 8px;
+    align-items: center;
+  }
+  .eq-toolbar-label {
+    font-size: 11px;
+    color: #f3d078;
+    font-weight: 600;
+    margin-right: 4px;
+    letter-spacing: 0.3px;
+  }
+  .eq-btn {
+    background: linear-gradient(180deg, #3b1e0e, #241107);
+    color: #fce7a2;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Times New Roman', serif;
+    transition: all 0.15s ease;
+  }
+  .eq-btn:hover {
+    background: #d4af37;
+    color: #1c0d05;
+    font-weight: bold;
+  }
+</style>
+
+<script>
+(function () {
+  const simbolRumus = [
+    { label: 'Pecahan (a/b)', sisip: '$\\frac{a}{b}$' },
+    { label: '√x', sisip: '$\\sqrt{x}$' },
+    { label: 'x²', sisip: '$x^{2}$' },
+    { label: 'xₙ', sisip: '$x_{n}$' },
+    { label: '×', sisip: '$\\times$' },
+    { label: '÷', sisip: '$\\div$' },
+    { label: '±', sisip: '$\\pm$' },
+    { label: '≤', sisip: '$\\le$' },
+    { label: '≥', sisip: '$\\ge$' },
+    { label: '≠', sisip: '$\\neq$' },
+    { label: 'π', sisip: '$\\pi$' },
+    { label: 'θ', sisip: '$\\theta$' },
+    { label: '°', sisip: '$^{\\circ}$' },
+    { label: '∑', sisip: '$\\sum$' },
+    { label: '∫', sisip: '$\\int$' }
+  ];
+
+  function sisipkanKeInput(el, teks) {
+    const start = el.selectionStart || 0;
+    const end = el.selectionEnd || 0;
+    const val = el.value;
+    el.value = val.substring(0, start) + teks + val.substring(end);
+    el.focus();
+    el.selectionStart = el.selectionEnd = start + teks.length;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function pasangToolbarEquation() {
+    // Cari semua textarea/input soal di dalam panel guru (kecuali kolom petunjuk pengerjaan & password)
+    const kandidat = document.querySelectorAll('textarea, input[type="text"]');
+    kandidat.forEach((field) => {
+      if (field.dataset.eqReady) return;
+      if (field.id === 'ins-text' || field.type === 'password') return;
+
+      const labelTeks = (field.placeholder + ' ' + field.id + ' ' + field.name).toLowerCase();
+      const isKolomSoal =
+        field.tagName === 'TEXTAREA' ||
+        labelTeks.includes('soal') ||
+        labelTeks.includes('tanya') ||
+        labelTeks.includes('opsi') ||
+        labelTeks.includes('jawab') ||
+        labelTeks.includes('pilihan') ||
+        labelTeks.includes('q-');
+
+      if (!isKolomSoal) return;
+      field.dataset.eqReady = '1';
+
+      const bar = document.createElement('div');
+      bar.className = 'eq-toolbar';
+
+      const judul = document.createElement('span');
+      judul.className = 'eq-toolbar-label';
+      judul.textContent = '∑ Rumus:';
+      bar.appendChild(judul);
+
+      simbolRumus.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'eq-btn';
+        btn.textContent = item.label;
+        btn.title = 'Sisipkan ' + item.sisip;
+        btn.addEventListener('click', function () {
+          sisipkanKeInput(field, item.sisip);
+        });
+        bar.appendChild(btn);
+      });
+
+      field.parentNode.insertBefore(bar, field);
+    });
+  }
+
+  // Pantau perubahan layar (saat Panel Guru dibuka atau tombol + Tambah Soal diklik)
+  const observer = new MutationObserver(() => {
+    pasangToolbarEquation();
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise().catch(() => {});
+    }
+  });
+
+  window.addEventListener('load', () => {
+    pasangToolbarEquation();
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body></html>
