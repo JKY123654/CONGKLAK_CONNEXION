@@ -2937,7 +2937,7 @@
                             </button>
                         </div>
                         <label class="field-label" for="q-text">Soal</label>
-                        <textarea class="cx-input" id="q-text" rows="2" maxlength="500" placeholder="Contoh: 7 × 8 = ?"></textarea>
+                        <textarea class="cx-input" id="q-text" rows="4" maxlength="1000" placeholder="Contoh: 7 × 8 = ?"></textarea>
                         <div id="q-pg-box">
                             <div class="q-opts-grid">
                                 <div>
@@ -5305,7 +5305,7 @@ applyOrnaments();
 
                 function saveQ() {
                     const msg = $("q-msg");
-                    const text = clean($("q-text").value, 200);
+                    const text = clean($("q-text").value, 1000);
                     let opts = [],
                         key = 0,
                         keys = [];
@@ -5315,7 +5315,7 @@ applyOrnaments();
                     }
                     if (qTypeSel === "pg") {
                         opts = [0, 1, 2, 3].map((i) =>
-                            clean($("q-opt-" + i).value, 60),
+                            clean($("q-opt-" + i).value, 150),
                         );
                         key = parseInt($("q-key").value, 10);
                         if (opts.some((o) => !o)) {
@@ -5337,7 +5337,7 @@ applyOrnaments();
                     } else {
                         keys = $("q-keys")
                             .value.split(";")
-                            .map((k) => clean(k, 60))
+                            .map((k) => clean(k, 150))
                             .filter(Boolean)
                             .slice(0, 8);
                         if (!keys.length) {
@@ -6122,13 +6122,13 @@ applyOrnaments();
                         )
                             .map((q) => ({
                                 id: clean(q && q.id, 40),
-                                text: clean(q && q.text, 300),
+                                text: clean(q && q.text, 1000),
                                 type:
                                     q && q.type === "uraian" ? "uraian" : "pg",
                                 options: Array.isArray(q && q.options)
                                     ? q.options
                                           .slice(0, 4)
-                                          .map((o) => clean(o, 100))
+                                          .map((o) => clean(o, 150))
                                     : [],
                                 image: safeImg(q && q.image),
                             }))
@@ -7056,7 +7056,6 @@ applyOrnaments();
   // Pasang toolbar & hapus maxlength
   function pasangTombol() {
     document.querySelectorAll('textarea, input[type="text"], input:not([type])').forEach(function (el) {
-      if (el.hasAttribute('maxlength')) el.removeAttribute('maxlength');
       if (el.dataset.mathOk) return;
       if (el.id === 'ins-text' || el.type === 'password' || el.type === 'hidden') return;
 
@@ -7105,16 +7104,6 @@ applyOrnaments();
       if (/pilih\s*\/\s*ambil/i.test(node.nodeValue)) continue;
 
       let teks = node.nodeValue;
-
-      // Cek apakah teks terpotong dari bankSoalUtuh
-      if (teks.trim().length >= 60 && bankSoalUtuh.length > 0) {
-        const cocok = bankSoalUtuh.find(full => full.length > teks.trim().length && teks.trim().startsWith(full.slice(0, 60)));
-        if (cocok) {
-          teks = teks.replace(teks.trim(), cocok + ' ');
-          node.nodeValue = teks;
-        }
-      }
-
       if (/\[[^\[\]\/]+\/[^\[\]\/]+\]/.test(teks) || /(?:^|\s)[A-Za-z0-9₀-₉²³⁴]{1,5}\s*\/\s*\(?[A-Za-z0-9₀-₉²³⁴\s+\-×]{1,15}\)?/.test(teks)) {
         targetNodes.push(node);
       }
