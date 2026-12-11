@@ -7126,4 +7126,100 @@ applyOrnaments();
   }, 400);
 })();
 </script>
+            <!-- === PERBAIKAN DURASI, VERIFIKASI, & PETUNJUK PENGERJAAN === -->
+<style>
+  /* Pastikan input durasi, tombol verifikasi, & elemen form selalu bisa diklik di lapisan paling atas */
+  select, input, button, .tm-row, #vf-pending, #vf-approved {
+    position: relative;
+    z-index: 20 !important;
+    pointer-events: auto !important;
+  }
+  .petunjuk-bersih {
+    text-align: left;
+    padding-left: 20px;
+    margin: 10px 0 18px;
+    color: var(--cream-deep, #e6d4a8);
+    line-height: 1.7;
+    font-size: 0.94rem;
+  }
+  .petunjuk-bersih li {
+    margin-bottom: 6px;
+  }
+</style>
+
+<script>
+(function () {
+  const daftarPetunjukBaru = [
+    "Amati gambar dan bacalah pertanyaan pada setiap soal dengan teliti.",
+    "Perhatikan informasi yang terdapat pada gambar seperti jumlah biji, posisi lubang, dan lumbung permainan.",
+    "Soal tes berupa uraian singkat dengan 10 jumlah soal",
+    "Kirim hasil jawaban pada bagian yang telah disediakan",
+    "Jawaban tidak dapat diubah setelah siswa mengirim jawaban",
+    "Waktu pengerjaan: 30 menit.",
+    "Setiap jawaban benar memperoleh skor 1.",
+    "Jawaban salah atau tidak dijawab memperoleh skor 0.",
+    "Kecepatan pengerjaan dicatat berdasarkan pada saat mengirim jawaban pada aplikasi",
+    "Kerjakan setiap soal secara mandiri dengan memperhatikan ketepatan dan kecepatan berhitung."
+  ];
+
+  // 1. Ganti isi Petunjuk Pengerjaan menjadi langsung 10 poin tanpa kalimat pengantar lain
+  function perbaruiPetunjukPengerjaan() {
+    const daftarContainer = document.querySelectorAll('.cx-list, #intro-rules, #test-rules, .intro-list');
+    daftarContainer.forEach(function (ul) {
+      if (ul.dataset.petunjukUpdated) return;
+      // Pastikan ini adalah daftar petunjuk tes (bukan daftar soal atau histori)
+      const parentCard = ul.closest('.cx-card, .screen, div');
+      if (!parentCard) return;
+      if (/petunjuk|aturan|tes|waktu pengerjaan|mulai tes/i.test(parentCard.textContent)) {
+        ul.dataset.petunjukUpdated = '1';
+
+        // Hapus paragraf kalimat pengantar/tambahan di sekitar daftar petunjuk
+        parentCard.querySelectorAll('p, .intro-h, .online-hint').forEach(function (el) {
+          if (!/petunjuk pengerjaan/i.test(el.textContent) && !el.closest('button')) {
+            el.style.display = 'none';
+          }
+        });
+
+        // Ganti seluruh isi daftar menjadi tepat 10 poin yang diminta
+        ul.className = 'petunjuk-bersih';
+        ul.innerHTML = daftarPetunjukBaru.map(function (item) {
+          return '<li>' + item + '</li>';
+        }).join('');
+      }
+    });
+  }
+
+  // 2. Pastikan Durasi Waktu Pengerjaan bisa diklik & dipilih
+  function bukaKunciDurasi() {
+    document.querySelectorAll('select, input[type="number"], input[type="text"]').forEach(function (el) {
+      const info = (el.id + ' ' + el.name + ' ' + el.className + ' ' + (el.placeholder || '')).toLowerCase();
+      if (/durasi|waktu|time|menit|timer|tm-/.test(info)) {
+        el.disabled = false;
+        el.readOnly = false;
+        el.style.pointerEvents = 'auto';
+        el.style.cursor = 'pointer';
+      }
+    });
+  }
+
+  // 3. Perbaiki tombol Verifikasi agar merespons saat diklik
+  function aktifkanTombolVerifikasi() {
+    document.querySelectorAll('#vf-pending button, #vf-approved button, button').forEach(function (btn) {
+      if (btn.dataset.vfFixed) return;
+      const teks = btn.textContent.trim();
+      if (/^(setujui|verifikasi|approve|terima|tolak|hapus)$/i.test(teks)) {
+        btn.disabled = false;
+        btn.style.pointerEvents = 'auto';
+        btn.style.cursor = 'pointer';
+      }
+    });
+  }
+
+  setInterval(function () {
+    perbaruiPetunjukPengerjaan();
+    bukaKunciDurasi();
+    aktifkanTombolVerifikasi();
+  }, 500);
+})();
+</script>
 </body></html>
