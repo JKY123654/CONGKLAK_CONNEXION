@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Congklak Connexion — Congklak Tradisional</title>
         <link rel="preconnect" href="https://fonts.googleapis.com/">
-        <link href="./CONGKLAK CONNEXION_files/css2" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Marcellus&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
         <style>
     :root {
         --wood-deep: #1a0e07;
@@ -2886,7 +2887,15 @@
                         </p>
                         <label class="field-label" for="tm-min">Durasi (menit)</label>
                         <div class="tm-row">
-                            <input class="cx-input" id="tm-min" type="number" min="0" max="180" step="1" inputmode="numeric" placeholder="0">
+                            <select class="cx-input" id="tm-min" style="cursor: pointer; z-index: 30; position: relative;">
+  <option value="0">0 — Tanpa batas waktu</option>
+  <option value="15">15 Menit</option>
+  <option value="30" selected>30 Menit</option>
+  <option value="45">45 Menit</option>
+  <option value="60">60 Menit</option>
+  <option value="90">90 Menit</option>
+  <option value="120">120 Menit</option>
+</select>
                             <button type="button" class="btn btn-primary" id="btn-tm-save" style="flex: 0 0 auto; padding: 12px 22px">
                                 Simpan Waktu
                             </button>
@@ -2895,15 +2904,28 @@
                     </div>
                     <div class="cx-sec">
                         <h4>Petunjuk Pengerjaan</h4>
-                        <p class="online-hint">
-                            Teks ini tampil kepada siswa sebelum tes dimulai.
-                            Tulis <b>satu poin per baris</b>. Apit kata dengan
-                            dua tanda bintang untuk menebalkan, misalnya
-                            <b>**tepat**</b>. Aturan sistem (jawaban terkunci,
-                            waktu dihitung, dan satu kali mengerjakan) tetap
-                            berlaku walaupun tidak ditulis di sini.
-                        </p>
-                        <textarea class="cx-input" id="ins-text" rows="6" maxlength="1200"></textarea>
+                      <div class="cx-sec">
+    <h4>Petunjuk Pengerjaan</h4>
+    <textarea class="cx-input" id="ins-text" rows="10">1. Amati gambar dan bacalah pertanyaan pada setiap soal dengan teliti.
+2. Perhatikan informasi yang terdapat pada gambar seperti jumlah biji, posisi lubang, dan lumbung permainan.
+3. Soal tes berupa uraian singkat dengan 10 jumlah soal
+4. Kirim hasil jawaban pada bagian yang telah disediakan
+5. Jawaban tidak dapat diubah setelah siswa mengirim jawaban
+6. Waktu pengerjaan: 30 menit.
+7. Setiap jawaban benar memperoleh skor 1.
+8. Jawaban salah atau tidak dijawab memperoleh skor 0.
+9. Kecepatan pengerjaan dicatat berdasarkan pada saat mengirim jawaban pada aplikasi
+10. Kerjakan setiap soal secara mandiri dengan memperhatikan ketepatan dan kecepatan berhitung.</textarea>
+    <div class="cx-row">
+        <button type="button" class="btn btn-primary" id="btn-ins-save">
+            Simpan Petunjuk
+        </button>
+        <button type="button" class="btn cx-btn-outline" id="btn-ins-reset">
+            Kembalikan ke Bawaan
+        </button>
+    </div>
+    <div class="cx-msg" id="ins-msg"></div>
+</div>
                         <div class="cx-row">
                             <button type="button" class="btn btn-primary" id="btn-ins-save">
                                 Simpan Petunjuk
@@ -3098,7 +3120,7 @@
             </div>
         </div>
 
-        <script src="./CONGKLAK CONNEXION_files/peerjs.min.js.download"></script>
+      <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
         <script>
             /* ============================================================
    CONGKLAK CONNEXION — Logika Congklak
@@ -7126,100 +7148,79 @@ applyOrnaments();
   }, 400);
 })();
 </script>
-            <!-- === PERBAIKAN DURASI, VERIFIKASI, & PETUNJUK PENGERJAAN === -->
+            <!-- === EFEK BIJI BIRU MENYALA SAAT DISEBAR DI PAPAN CONGKLAK === -->
 <style>
-  /* Pastikan input durasi, tombol verifikasi, & elemen form selalu bisa diklik di lapisan paling atas */
-  select, input, button, .tm-row, #vf-pending, #vf-approved {
-    position: relative;
-    z-index: 20 !important;
-    pointer-events: auto !important;
-  }
-  .petunjuk-bersih {
-    text-align: left;
-    padding-left: 20px;
-    margin: 10px 0 18px;
-    color: var(--cream-deep, #e6d4a8);
-    line-height: 1.7;
-    font-size: 0.94rem;
-  }
-  .petunjuk-bersih li {
-    margin-bottom: 6px;
+  .biji-biru-aktif {
+    background: radial-gradient(circle at 32% 30%, #bae6fd 0%, #38bdf8 35%, #0284c7 75%, #0369a1 100%) !important;
+    background-color: #0284c7 !important;
+    box-shadow: 0 0 8px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid #e0f2fe !important;
+    transform: scale(1.18) !important;
+    transition: all 0.18s ease !important;
+    z-index: 15 !important;
   }
 </style>
 
 <script>
 (function () {
-  const daftarPetunjukBaru = [
-    "Amati gambar dan bacalah pertanyaan pada setiap soal dengan teliti.",
-    "Perhatikan informasi yang terdapat pada gambar seperti jumlah biji, posisi lubang, dan lumbung permainan.",
-    "Soal tes berupa uraian singkat dengan 10 jumlah soal",
-    "Kirim hasil jawaban pada bagian yang telah disediakan",
-    "Jawaban tidak dapat diubah setelah siswa mengirim jawaban",
-    "Waktu pengerjaan: 30 menit.",
-    "Setiap jawaban benar memperoleh skor 1.",
-    "Jawaban salah atau tidak dijawab memperoleh skor 0.",
-    "Kecepatan pengerjaan dicatat berdasarkan pada saat mengirim jawaban pada aplikasi",
-    "Kerjakan setiap soal secara mandiri dengan memperhatikan ketepatan dan kecepatan berhitung."
-  ];
+  const jumlahBijiSebelumnya = new WeakMap();
+  let timerResetBiru = null;
 
-  // 1. Ganti isi Petunjuk Pengerjaan menjadi langsung 10 poin tanpa kalimat pengantar lain
-  function perbaruiPetunjukPengerjaan() {
-    const daftarContainer = document.querySelectorAll('.cx-list, #intro-rules, #test-rules, .intro-list');
-    daftarContainer.forEach(function (ul) {
-      if (ul.dataset.petunjukUpdated) return;
-      // Pastikan ini adalah daftar petunjuk tes (bukan daftar soal atau histori)
-      const parentCard = ul.closest('.cx-card, .screen, div');
-      if (!parentCard) return;
-      if (/petunjuk|aturan|tes|waktu pengerjaan|mulai tes/i.test(parentCard.textContent)) {
-        ul.dataset.petunjukUpdated = '1';
+  function jadwalkanResetWarna() {
+    clearTimeout(timerResetBiru);
+    timerResetBiru = setTimeout(function () {
+      document.querySelectorAll('.biji-biru-aktif').forEach(function (el) {
+        el.classList.remove('biji-biru-aktif');
+      });
+    }, 1200);
+  }
 
-        // Hapus paragraf kalimat pengantar/tambahan di sekitar daftar petunjuk
-        parentCard.querySelectorAll('p, .intro-h, .online-hint').forEach(function (el) {
-          if (!/petunjuk pengerjaan/i.test(el.textContent) && !el.closest('button')) {
-            el.style.display = 'none';
+  function pantauPapanCongklak() {
+    // Cari semua wadah lubang & lumbung pada papan congklak
+    const wadahLubang = document.querySelectorAll(
+      '[class*="pit"], [class*="hole"], [class*="lubang"], [class*="lumbung"], [class*="store"], [class*="house"], [data-idx], [data-pos], [data-hole]'
+    );
+
+    wadahLubang.forEach(function (lubang) {
+      // Ambil elemen-elemen kecil yang merupakan biji di dalam lubang tersebut
+      const daftarBiji = Array.from(lubang.querySelectorAll('span, div, i')).filter(function (el) {
+        if (el.children.length > 0) return false;
+        const teks = el.textContent.trim();
+        // Abaikan label teks seperti "A1", "B2", atau angka penghitung jumlah biji
+        if (teks.length > 0) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width >= 4 && rect.width <= 32 && rect.height >= 4 && rect.height <= 32;
+      });
+
+      const jumlahLama = jumlahBijiSebelumnya.get(lubang);
+      const jumlahBaru = daftarBiji.length;
+
+      // Jika jumlah biji di lubang ini bertambah (artinya biji baru saja jatuh/disebar ke sini)
+      if (typeof jumlahLama === 'number' && jumlahBaru > jumlahLama) {
+        // Warnai biji yang baru masuk menjadi biru menyala
+        for (let i = jumlahLama; i < jumlahBaru; i++) {
+          if (daftarBiji[i]) {
+            daftarBiji[i].classList.add('biji-biru-aktif');
           }
-        });
-
-        // Ganti seluruh isi daftar menjadi tepat 10 poin yang diminta
-        ul.className = 'petunjuk-bersih';
-        ul.innerHTML = daftarPetunjukBaru.map(function (item) {
-          return '<li>' + item + '</li>';
-        }).join('');
+        }
+        jadwalkanResetWarna();
       }
+
+      jumlahBijiSebelumnya.set(lubang, jumlahBaru);
     });
   }
 
-  // 2. Pastikan Durasi Waktu Pengerjaan bisa diklik & dipilih
-  function bukaKunciDurasi() {
-    document.querySelectorAll('select, input[type="number"], input[type="text"]').forEach(function (el) {
-      const info = (el.id + ' ' + el.name + ' ' + el.className + ' ' + (el.placeholder || '')).toLowerCase();
-      if (/durasi|waktu|time|menit|timer|tm-/.test(info)) {
-        el.disabled = false;
-        el.readOnly = false;
-        el.style.pointerEvents = 'auto';
-        el.style.cursor = 'pointer';
-      }
-    });
-  }
+  // Jalankan pengamat setiap kali tampilan papan congklak berubah
+  const observer = new MutationObserver(function () {
+    pantauPapanCongklak();
+  });
 
-  // 3. Perbaiki tombol Verifikasi agar merespons saat diklik
-  function aktifkanTombolVerifikasi() {
-    document.querySelectorAll('#vf-pending button, #vf-approved button, button').forEach(function (btn) {
-      if (btn.dataset.vfFixed) return;
-      const teks = btn.textContent.trim();
-      if (/^(setujui|verifikasi|approve|terima|tolak|hapus)$/i.test(teks)) {
-        btn.disabled = false;
-        btn.style.pointerEvents = 'auto';
-        btn.style.cursor = 'pointer';
-      }
-    });
-  }
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
 
-  setInterval(function () {
-    perbaruiPetunjukPengerjaan();
-    bukaKunciDurasi();
-    aktifkanTombolVerifikasi();
-  }, 500);
+  setInterval(pantauPapanCongklak, 120);
 })();
 </script>
 </body></html>
